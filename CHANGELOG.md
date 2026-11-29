@@ -1,5 +1,10 @@
 # Sharpie's Gear Judge [Laboratory] - Version History
 
+## 🚀 v3.1.6
+
+### 🐛 Fixes
+- Best in Bag with Shift (equip for real) leaves your hands alone while a fishing pole is equipped (needs Gear Judge 3.9.5).
+
 ## 🚀 v3.1.5
 
 ### 🐛 Fixes

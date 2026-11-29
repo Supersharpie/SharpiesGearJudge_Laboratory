@@ -1155,13 +1155,17 @@ function SGF.ScanBestInBags(autoEquip)
     local getSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
     -- Equipping needs your real level; the Lab's look-ahead level otherwise
     local levelLimit = autoEquip and (UnitLevel("player") or 1) or SGF.GetLookLevel()
+    -- equipping for real with a fishing pole in hand (core 3.9.4): leave the hands alone
+    local HANDS = { INVTYPE_WEAPON = true, INVTYPE_2HWEAPON = true, INVTYPE_WEAPONMAINHAND = true,
+                    INVTYPE_WEAPONOFFHAND = true, INVTYPE_SHIELD = true, INVTYPE_HOLDABLE = true }
+    local keepHands = autoEquip and MSC.FishingPoleEquipped and MSC.FishingPoleEquipped()
     for bag = 0, 4 do
         for slot = 1, getSlots(bag) do
             local link = getLink(bag, slot)
             if link then
                 local _, _, _, _, reqLevel, _, _, _, equipLoc = GetItemInfo(link)
                 -- Gear the character can't wear (or can't wear yet) would only fail to equip
-                if equipLoc and equipLoc ~= "" and (reqLevel or 0) <= levelLimit
+                if equipLoc and equipLoc ~= "" and (reqLevel or 0) <= levelLimit and not (keepHands and HANDS[equipLoc])
                     and (not MSC.IsItemUsable or MSC.IsItemUsable(link)) then
                     table.insert(bagItems, {link=link, loc=equipLoc, id=tonumber(link:match("item:(%d+)")), bag=bag, slot=slot})
                 end
