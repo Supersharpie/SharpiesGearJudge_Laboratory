@@ -1,5 +1,10 @@
 # Sharpie's Gear Judge [Laboratory] - Version History
 
+## 🚀 v3.1.5
+
+### 🐛 Fixes
+- Gear sets saved on a character while the game gave no realm name move to the real realm once it's known (needs Gear Judge 3.9.4).
+
 ## 🚀 v3.1.4
 
 ### 🐛 Fixes

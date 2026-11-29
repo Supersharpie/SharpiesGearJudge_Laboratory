@@ -821,6 +821,8 @@ function SGF.GetCharDB()
     local MSC = _G.MSC
     local name = (MSC and MSC.GetCharacterName and MSC.GetCharacterName()) or UnitName("player")
     local realm = (MSC and MSC.GetRealm and MSC.GetRealm()) or GetRealmName() or "?"
+    -- sets saved while the game gave no realm name ("<name> - Local") move to the real key (core 3.9.4)
+    if MSC and MSC.MigrateLocalRealmKey then MSC.MigrateLocalRealmKey(SGJ_LaboratoryDB, " - ") end
     local key = name .. " - " .. realm
     local legacy = UnitName("player") .. " - " .. realm
     if not SGJ_LaboratoryDB[key] and legacy ~= key and SGJ_LaboratoryDB[legacy] then
