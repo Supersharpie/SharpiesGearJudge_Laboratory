@@ -1,6 +1,6 @@
 # Sharpie's Gear Judge [Laboratory]
 
-**Version 3.1.6** | Requires **Sharpie's Gear Judge** | Works on **WoW Forever** and **TBC Anniversary**
+**Version 3.1.7** | Requires **Sharpie's Gear Judge** | Works on **WoW Forever** and **TBC Anniversary**
 
 ## Overview
 * The Laboratory ("The Lab") is a plugin for the Sharpie's Gear Judge (SGJ) addon.
@@ -27,7 +27,7 @@
 	* **Best in Bag:** builds the highest-scoring set from your bags. Shift-Click it to equip those upgrades for real (items that would bind to you are listed in chat for you to equip yourself).
 	* **Import String:** paste data from SeventyUpgrades, SimC/Raidbots or the Roadmap's Export.
 	* **Inspect Target:** loads the gear of the player you have targeted (scored with your profile).
-	* **Roadmap Picks:** loads your gear with the Roadmap's recommended upgrades swapped in, for the dungeon selected in the Roadmap or the whole set built in its Chain Mode.
+	* **Roadmap Picks:** loads your gear with the Roadmap's recommended upgrades swapped in, using the set planned in the Roadmap's **My Set** tab, or the dungeon selected there when nothing is planned.
 * **Edit:** Right-click or shift-click a slot to empty it. Use **Copy Set 1 to Set 2**, **Export Active Set** and **Clear All** to manage sets.
 * **Compare:** Pick a set with its button above the gear to edit it.
 * **Analyze:** View the score difference under the sets and the detailed stat changes in the right-hand panel.

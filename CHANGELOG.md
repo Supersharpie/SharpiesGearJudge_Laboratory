@@ -1,5 +1,13 @@
 # Sharpie's Gear Judge [Laboratory] - Version History
 
+## 🚀 v3.1.7
+
+### 🐛 Fixes
+- Roadmap Picks loads the set you planned in the Roadmap's My Set tab, even before you open the Roadmap. With nothing planned, it still uses the dungeon selected there.
+- Shift-click Best in Bag: once it picks a two-hander, the rest of the check no longer counts the off-hand you wear.
+- Roadmap Picks skips a crafted random-suffix item (the Roadmap's averaged row): it has no suffix stats to test.
+- The set profile list is grouped by build type (leveling, leveling PvP, farming, raid, PvP), then the leveling weights and the other stat weights, each sorted by name.
+
 ## 🚀 v3.1.6
 
 ### 🐛 Fixes

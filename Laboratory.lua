@@ -390,13 +390,35 @@ function SGF.ProfileChoices()
 
     local T = _G.SGJ_Talents
     if T and T.BuildList then
-        local builds = {}
+        -- One heading per build type, as on the Talents Builds page (2026-12-13: one "Talent Builds" list mixed them)
+        local GROUPS = {
+            { key = "leveling", title = L["Leveling Builds"] },
+            { key = "lvlpvp",   title = L["Leveling PvP Builds"] },
+            { key = "farming",  title = L["Farming Builds"] },
+            { key = "raid",     title = L["Raid Builds"] },
+            { key = "pvp",      title = L["PvP Builds"] },
+        }
+        local groups = {}
         for _, b in ipairs(T.BuildList) do
-            if b.class == myClass then table.insert(builds, { text = (MSC.ClassL and MSC.ClassL(b.class, b.name)) or L[b.name], sel = "B:" .. b.id }) end
+            if b.class == myClass then
+                local g = b.stage or "leveling"
+                if g == "leveling" and b.mode == "pvp" then g = "lvlpvp" end
+                groups[g] = groups[g] or {}
+                table.insert(groups[g], { text = (MSC.ClassL and MSC.ClassL(b.class, b.name)) or L[b.name], sel = "B:" .. b.id })
+            end
         end
-        if #builds > 0 then
-            table.insert(out, { text = L["Talent Builds"], title = true })
-            for _, e in ipairs(builds) do table.insert(out, e) end
+        local known = {}
+        for _, G in ipairs(GROUPS) do known[G.key] = true end
+        for g in pairs(groups) do
+            if not known[g] then table.insert(GROUPS, { key = g, title = L["Talent Builds"] }); known[g] = true end
+        end
+        for _, G in ipairs(GROUPS) do
+            local list = groups[G.key]
+            if list and #list > 0 then
+                table.sort(list, function(a, b) return a.text < b.text end)
+                table.insert(out, { text = G.title, title = true })
+                for _, e in ipairs(list) do table.insert(out, e) end
+            end
         end
     end
 
@@ -417,7 +439,7 @@ function SGF.ProfileChoices()
         end
         table.sort(roles, function(a, b) return a.text < b.text end)
         if #roles > 0 then
-            table.insert(out, { text = L["Leveling Roles"], title = true })
+            table.insert(out, { text = L["Leveling Weights (no talents)"], title = true })
             for _, e in ipairs(roles) do table.insert(out, e) end
         end
     end
@@ -434,7 +456,7 @@ function SGF.ProfileChoices()
     end
     table.sort(profiles, function(a, b) return a.text < b.text end)
     if #profiles > 0 then
-        table.insert(out, { text = L["Profiles"], title = true })
+        table.insert(out, { text = L["Stat Weights"], title = true })
         for _, e in ipairs(profiles) do table.insert(out, e) end
     end
     return out
@@ -1200,8 +1222,9 @@ function SGF.ScanBestInBags(autoEquip)
                 local link = GetInventoryItemLink("player", slotID)
                 
                 -- If we found an upgrade in a previous loop iteration, use that
-                if itemsToEquip[sName] then
-                    currentSimGear[slotNum] = itemsToEquip[sName]
+                -- (false: the slot is emptied, e.g. the off hand under a queued two-hander)
+                if itemsToEquip[sName] ~= nil then
+                    currentSimGear[slotNum] = itemsToEquip[sName] or nil
                 elseif link then
                     currentSimGear[slotNum] = link
                 end
@@ -1299,12 +1322,13 @@ function SGF.ScanBestInBags(autoEquip)
             else
                 -- If auto-equipping, handle 2H logic for the equip queue
                 if bestSlot == "MainHandSlot" and bestItem.loc == "INVTYPE_2HWEAPON" then
-                    itemsToEquip["SecondaryHandSlot"] = nil
+                    itemsToEquip["SecondaryHandSlot"] = false
                 elseif bestSlot == "SecondaryHandSlot" then
-                    local mhLink = itemsToEquip["MainHandSlot"] or GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot"))
+                    local mhLink = itemsToEquip["MainHandSlot"]
+                    if mhLink == nil then mhLink = GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot")) end
                     if mhLink then
                         local _,_,_,_,_,_,_,_,mhLoc = GetItemInfo(mhLink)
-                        if mhLoc == "INVTYPE_2HWEAPON" then itemsToEquip["MainHandSlot"] = nil end
+                        if mhLoc == "INVTYPE_2HWEAPON" then itemsToEquip["MainHandSlot"] = false end
                     end
                 end
             end
@@ -1324,12 +1348,14 @@ function SGF.ScanBestInBags(autoEquip)
                 -- equip yourself; bound gear is equipped straight away.
                 local toEquip, toConfirm = {}, {}
                 for slotName, link in pairs(itemsToEquip) do
+                  if link then -- false = emptied slot: the game unequips it with the other weapon
                     local src = usedBy[slotName]
                     if src and src.bag and not IsBagItemBound(src.bag, src.slot) then
                         table.insert(toConfirm, link)
                     else
                         toEquip[slotName] = link
                     end
+                  end
                 end
                 local nEquip = 0
                 for _ in pairs(toEquip) do nEquip = nEquip + 1 end
@@ -1387,7 +1413,7 @@ end
 
 -- [[ 4.6 ROADMAP GOAL SET ]]
 -- Your gear with the Roadmap's picks swapped in: the whole chained set in
--- Chain Mode, otherwise the picks for the dungeon selected in the Roadmap.
+-- My Set tab, otherwise the picks for the dungeon selected in the Roadmap.
 function SGF.LoadRoadmapPicks()
     local MSC = _G.MSC
     local R = MSC and MSC.Roadmap
@@ -1396,7 +1422,8 @@ function SGF.LoadRoadmapPicks()
     local gear = EquippedGear()
     local swapped = 0
 
-    if R.ChainMode and R.VirtualGear and next(R.VirtualGear) then
+    if R.BuildSet then R:BuildSet() end -- Roadmap 3.6.0+: the saved plan, even before the Roadmap is opened
+    if R.VirtualGear and next(R.VirtualGear) and (R.ChainMode or (R.Plan and next(R.Plan))) then
         -- Only the Lab's own slots (no shirt or tabard)
         for _, id in pairs(SGF.SlotIDs) do
             if R.VirtualGear[id] ~= gear[id] then swapped = swapped + 1 end
@@ -1404,12 +1431,14 @@ function SGF.LoadRoadmapPicks()
         end
     else
         if not R.ScanResults or not next(R.ScanResults) then
-            print(L["|cffff0000SGJ:|r Pick a dungeon in the Roadmap first (or build a set with its Chain Mode)."])
+            print(L["|cffff0000SGJ:|r Pick a dungeon in the Roadmap first (or plan a set in its My Set tab)."])
             return
         end
         for id, list in pairs(R.ScanResults) do
             local i = (R.BestIndices and R.BestIndices[id]) or 1
             local pick = i ~= -1 and list[i]
+            -- A crafted random-suffix row is the plain item (its gain is the suffixes' average): no stats to test.
+            if pick and pick.suffixAvg then pick = nil end
             if pick and pick.gain and pick.gain > 0 then gear[id] = pick.link; swapped = swapped + 1 end
         end
         -- A dual-wield pick shows its partner weapon (ForcedPairs); a two-hander empties the off hand
@@ -1682,7 +1711,7 @@ function SGF.InitLaboratoryView(parent)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["Roadmap Picks"])
         GameTooltip:AddLine(L["Your gear with the Roadmap's recommended upgrades swapped in."], 1, 1, 1, true)
-        GameTooltip:AddLine(L["Uses the dungeon selected in the Roadmap, or the whole set built in its Chain Mode."], 0.7, 0.7, 0.7, true)
+        GameTooltip:AddLine(L["Uses the set planned in the Roadmap's My Set, or the dungeon selected in the Roadmap when nothing is planned."], 0.7, 0.7, 0.7, true)
         GameTooltip:Show()
     end)
     f.RoadmapBtn:SetScript("OnLeave", GameTooltip_Hide)
@@ -1966,7 +1995,7 @@ regFrame:SetScript("OnEvent", function()
     local MSC = _G.MSC 
     if not SGJ_LaboratoryDB then SGJ_LaboratoryDB = {} end
     if MSC and MSC.RegisterPluginTab then 
-        MSC.RegisterPluginTab(L["The Lab"], "Interface\\Icons\\INV_Chest_Plate04", SGF.InitLaboratoryView, "ViewLaboratory", "UpdateLaboratory")
+        MSC.RegisterPluginTab(L["The Lab"], "Interface\\Icons\\INV_Chest_Plate04", SGF.InitLaboratoryView, "ViewLaboratory", nil) -- refreshed by its own OnShow
         if MSC.RenderSidebarButtons then MSC.RenderSidebarButtons() end
         
         local function LabOpen()
