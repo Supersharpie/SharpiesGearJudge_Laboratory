@@ -560,7 +560,7 @@ local function CapLines(stats, liveStats, key, level)
     end
 
     if role == "tank" then
-        local base, mod = UnitDefense("player")
+        local base, mod = ((MSC and MSC.UnitDefense) or UnitDefense)("player")
         local live = (MSC.SanitizeStat and (MSC.SanitizeStat(base) + MSC.SanitizeStat(mod))) or ((base or 0) + (mod or 0))
         local dKey = "ITEM_MOD_DEFENSE_SKILL_RATING_SHORT"
         local delta = ((stats and stats[dKey]) or 0) - ((liveStats and liveStats[dKey]) or 0)

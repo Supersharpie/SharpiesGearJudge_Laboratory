@@ -1,5 +1,10 @@
 # Sharpie's Gear Judge [Laboratory] - Version History
 
+## 🚀 v3.1.8
+
+### 🐛 Fixes
+- The tank cap check no longer reads Defense as 0 on clients where the game's Defense value comes back empty: it reads it the way the Skills window does.
+
 ## 🚀 v3.1.7
 
 ### 🐛 Fixes
